@@ -1,0 +1,22 @@
+[Unit]
+Description=Pulso de Fe REST API
+After=network.target postgresql.service
+Wants=postgresql.service
+
+[Service]
+Type=simple
+User=pulso
+Group=pulso
+WorkingDirectory=/opt/pulso-de-fe-api
+EnvironmentFile=/etc/pulso-de-fe/api.env
+ExecStart=/usr/bin/node /opt/pulso-de-fe-api/src/server.js
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+UMask=0027
+
+[Install]
+WantedBy=multi-user.target

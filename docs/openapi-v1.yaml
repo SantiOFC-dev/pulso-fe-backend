@@ -1,0 +1,97 @@
+openapi: 3.1.0
+info:
+  title: Pulso de Fe API
+  version: 1.0.0
+  description: Contrato inicial de la API REST propia de Pulso de Fe.
+servers:
+  - url: https://pulsodefe.org/api/v1
+    description: URL pública prevista tras despliegue
+  - url: http://127.0.0.1:3021/api/v1
+    description: Desarrollo local
+paths:
+  /health:
+    get:
+      summary: Verifica API y conexión a PostgreSQL
+      responses:
+        '200':
+          description: Servicio disponible
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  service: { type: string }
+                  version: { type: string }
+                  database: { type: string }
+  /catalog:
+    get:
+      summary: Catálogo de recursos API
+      responses:
+        '200': { description: Catálogo disponible }
+  /prayers:
+    get:
+      summary: Lista únicamente peticiones aprobadas con consentimiento de publicación
+      parameters:
+        - in: query
+          name: limit
+          schema: { type: integer, minimum: 1, maximum: 50, default: 20 }
+      responses:
+        '200': { description: Peticiones públicas }
+    post:
+      summary: Registra una petición privada por defecto
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [message]
+              properties:
+                name: { type: string, maxLength: 100 }
+                city: { type: string, maxLength: 100 }
+                reason: { type: string, maxLength: 80 }
+                message: { type: string, minLength: 5, maxLength: 5000 }
+                publishConsent: { type: boolean, default: false }
+      responses:
+        '201': { description: Petición recibida }
+        '400': { description: Validación fallida }
+        '429': { description: Límite de solicitudes }
+  /testimonials:
+    get:
+      summary: Lista testimonios aprobados con consentimiento
+      responses:
+        '200': { description: Testimonios públicos }
+    post:
+      summary: Envía un testimonio para moderación; requiere consentimiento explícito
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, message, publishConsent]
+              properties:
+                name: { type: string, minLength: 2, maxLength: 100 }
+                city: { type: string, maxLength: 100 }
+                title: { type: string, maxLength: 150 }
+                message: { type: string, minLength: 10, maxLength: 5000 }
+                publishConsent: { type: boolean, const: true }
+      responses:
+        '201': { description: Testimonio pendiente de moderación }
+        '400': { description: Validación fallida }
+        '429': { description: Límite de solicitudes }
+  /academies/courses:
+    get:
+      summary: Lista cursos publicados
+      responses:
+        '200': { description: Cursos publicados }
+components:
+  schemas:
+    ApiError:
+      type: object
+      required: [error, message, requestId]
+      properties:
+        error: { type: string }
+        message: { type: string }
+        requestId: { type: string }
